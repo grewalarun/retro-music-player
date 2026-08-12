@@ -27,6 +27,7 @@ export const UI_CONFIG = {
   showClock: true,
   showShare: true,
   showProgress: true,
+  showOnlineCount: true,
   logoImage: "/images/logo.png",
 
   // Site title used by the Share button.
