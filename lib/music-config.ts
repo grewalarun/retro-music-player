@@ -10,7 +10,7 @@
 export const MUSIC_CONFIG = {
   // The ID of the YouTube playlist to play from.
   // Found in a playlist URL: https://www.youtube.com/playlist?list=THIS_PART
-  playlistId: "PLjxsdvPZH24OZoxZSnuEqrW1crVtceCNG",
+  playlistId: "PLaeMhhBjE-uZzHwF41cpxmb8BHzkvF8yy",
 
   // Loop back to the first track after the last one finishes.
   loop: true,
