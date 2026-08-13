@@ -23,6 +23,12 @@ export default function MusicPlayer() {
   const [showHint, setShowHint] = useState(false);
   const playerHandle = useRef<YouTubePlayerHandle>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const shouldAutoplayNextRef = useRef(false);
+  const [currentPlaylistId, setCurrentPlaylistId] = useState<string>(
+    typeof window !== "undefined" && window.localStorage.getItem("selected-playlist-id")
+      ? (window.localStorage.getItem("selected-playlist-id") as string)
+      : MUSIC_CONFIG.playlistId
+  );
 
   const readVideoInfo = useCallback((player: YTPlayer) => {
     const data = player.getVideoData();
@@ -58,8 +64,9 @@ export default function MusicPlayer() {
 
   const handleReady = useCallback(() => {
     setState((prev) => ({ ...prev, ready: true, error: null }));
-    if (MUSIC_CONFIG.autoplay) {
+    if (MUSIC_CONFIG.autoplay || shouldAutoplayNextRef.current) {
       playerHandle.current?.play();
+      shouldAutoplayNextRef.current = false;
     }
   }, []);
 
@@ -167,8 +174,26 @@ export default function MusicPlayer() {
     setShowHint(false);
   }, [state.ready, state.isPlaying, state.title]);
 
-  const isMisconfigured = MUSIC_CONFIG.playlistId === "YOUR_YOUTUBE_PLAYLIST_ID";
-console.log("MusicPlayer rendered");
+  // Listen for playlist changes from the selector
+  useEffect(() => {
+    function onChange(e: Event) {
+      const custom = e as CustomEvent<string>;
+      if (custom?.detail) setCurrentPlaylistId(custom.detail);
+    }
+
+    window.addEventListener("playlistChange", onChange as EventListener);
+    return () => window.removeEventListener("playlistChange", onChange as EventListener);
+  }, []);
+
+  // Reset player state when playlist changes and trigger autoplay
+  useEffect(() => {
+    stopPolling();
+    setState(initialPlayerState);
+    shouldAutoplayNextRef.current = true;
+  }, [currentPlaylistId, stopPolling]);
+
+  const isMisconfigured = currentPlaylistId === "YOUR_YOUTUBE_PLAYLIST_ID" || !currentPlaylistId;
+
   return (
     <div className="pointer-events-auto flex flex-col items-center gap-4 px-4 pb-8 sm:pb-10">
       {isMisconfigured ? (
@@ -208,15 +233,15 @@ console.log("MusicPlayer rendered");
       )}
 
       {!isMisconfigured && (
-        <YouTubePlayer
-          ref={playerHandle}
-          playlistId={MUSIC_CONFIG.playlistId}
-          loop={MUSIC_CONFIG.loop}
-          autoplay={MUSIC_CONFIG.autoplay}
-          onReady={handleReady}
-          onStateChange={handleStateChange}
-          onError={handleError}
-        />
+          <YouTubePlayer
+            ref={playerHandle}
+            playlistId={currentPlaylistId}
+            loop={MUSIC_CONFIG.loop}
+            autoplay={MUSIC_CONFIG.autoplay}
+            onReady={handleReady}
+            onStateChange={handleStateChange}
+            onError={handleError}
+          />
       )}
     </div>
   );

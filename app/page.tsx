@@ -1,6 +1,7 @@
 import Background from "@/components/Background";
 import Clock from "@/components/Clock";
 import OnlineCount from "@/components/OnlineCount";
+import PlaylistSelector from "@/components/PlaylistSelector";
 import ShareButton from "@/components/ShareButton";
 import MusicPlayer from "@/components/MusicPlayer";
 import { UI_CONFIG } from "@/lib/music-config";
@@ -15,8 +16,9 @@ export default function Home() {
         <div className="pointer-events-auto">{UI_CONFIG.showClock && <Clock />}</div>
 
         {UI_CONFIG.showOnlineCount && (
-          <div className="pointer-events-auto flex justify-center">
+          <div className="pointer-events-auto flex items-center justify-center gap-3">
             <OnlineCount />
+
           </div>
         )}
 
@@ -41,6 +43,13 @@ export default function Home() {
       {/* Floating radio control */}
       <div className="flex justify-center">
         <MusicPlayer />
+      </div>
+
+      {/* Playlist selector floating button */}
+      <div className="pointer-events-none fixed bottom-6 right-6 z-50">
+        <div className="pointer-events-auto">
+          <PlaylistSelector />
+        </div>
       </div>
     </main>
   );
